@@ -1,0 +1,36 @@
+---
+description: cine-sync дотримується FCD (Feature-Sliced Design); Next App Router лишається в app/
+alwaysApply: true
+---
+
+# FCD у cine-sync
+
+FCD тут — Feature-Sliced Design. Цей файл задає розкладку, поки `src/` ще немає. Не копіюй шари з поточного `app/page.tsx`. Коли слайс уже є — розширюй його.
+
+## Куди класти код
+
+- `app/**` — лише файли роутера Next (`page`, `layout`, `route`, `loading`, `error`). Папку `app/` не перейменовуй і не перенось у `src/app`.
+- Новий екран: `app/**/page.tsx` лише реекспортує `src/_pages/<slice>`. Стартовий `app/page.tsx` не чіпай, доки задача не про цей екран.
+- `src/_app/` — провайдери і тіла route handlers, коли вони з’являються. `middleware.ts` лишається в корені репозиторія.
+- `src/_pages/<slice>` — композиція екрана.
+- `src/widgets/<slice>` — складений блок екрана.
+- `src/features/<slice>` — одна дія користувача.
+- `src/entities/<slice>` — одна бізнес-сутність.
+- `src/shared/{ui,api,lib,config}` — без продуктової логіки.
+
+Шар `processes` не використовуй. Кореневих `components/`, `hooks/`, `utils/`, `types/` не створюй.
+
+Ніколи не створюй `pages/` і `src/pages`. Next.js 16 вважає каталог `pages` Pages Router і падає, якщо він не в тій самій папці, що `app/`.
+
+## Імпорти
+
+- Публічне API слайса — `index.ts`. Серверний код, який не можна тягнути в клієнт, — `index.server.ts`.
+- Сегмент створюй лише коли в ньому є файл: `ui`, `model`, `api`, `lib`, `config`.
+- Імпорт лише з нижчого шару; шар можна пропустити. Слайс не імпортує інший слайс того самого шару — їх збирає шар вище.
+- Шлях: `@/src/<layer>/<slice>`. `@/*` вказує на корінь репозиторія. Аліас не змінюй.
+
+Зверху вниз: Next `app` і `src/_app`, потім `src/_pages`, `src/widgets`, `src/features`, `src/entities`, `src/shared`.
+
+## Режими
+
+Без `DMJITM`: назви шар і слайс, файлів не створюй. З `DMJITM`: новий код клади в цей слайс. Порожні шари і чужі файли не чіпай.
